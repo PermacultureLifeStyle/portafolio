@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyectos · Permaculture LifeStyle</title>
+  <meta name="description" content="Proyectos de permacultura, agricultura ecológica y paisajismo realizados por Permaculture LifeStyle en Colombia.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <header class="cabecera">
+    <a href="https://www.permaculturelifestyle.com/">
+      <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=375,fit=crop/YD0B2pV870cZ5JNJ/logo-pls-YD0wwae3GVup4a0r.png"
+           alt="Permaculture LifeStyle">
+    </a>
+    <a class="volver" href="https://www.permaculturelifestyle.com/">← Volver a la web</a>
+  </header>
+
+  <main>
+    <h1>Proyectos</h1>
+    <p class="intro">Algunos de los proyectos que hemos diseñado y acompañado.</p>
+
+    <section class="filtros" aria-label="Filtros">
+      <div class="filtro-grupo" id="filtro-servicios"></div>
+      <div class="filtro-grupo" id="filtro-tecnicas"></div>
+    </section>
+
+    <p class="aviso" id="aviso">Cargando proyectos…</p>
+    <div class="rejilla" id="rejilla"></div>
+  </main>
+
+  <footer class="pie">
+    © <span id="anio"></span> Permaculture LifeStyle ·
+    <a href="https://www.permaculturelifestyle.com/">permaculturelifestyle.com</a>
+  </footer>
+
+  <script type="module">
+    import { listarProyectos, listarServicios, listarTecnicas, urlFoto } from './datos.js';
+
+    const rejilla = document.getElementById('rejilla');
+    const aviso = document.getElementById('aviso');
+    document.getElementById('anio').textContent = new Date().getFullYear();
+
+    // Crea un elemento HTML. El texto va siempre con textContent,
+    // así ningún dato guardado puede inyectar HTML en la página.
+    function el(etiqueta, clase, texto) {
+      const nodo = document.createElement(etiqueta);
+      if (clase) nodo.className = clase;
+      if (texto != null) nodo.textContent = texto;
+      return nodo;
+    }
+
+    let proyectos = [];
+    let nombreServicio = new Map();
+    let nombreTecnica = new Map();
+    const filtro = { servicio: null, tecnica: null };   // null = todos
+
+    function tecnicasDe(proyecto) {
+      return proyecto.proyecto_tecnicas.map(pt => pt.tecnica_id);
+    }
+
+    function tarjeta(p) {
+      const art = el('article', 'tarjeta');
+      const img = el('img');
+      img.src = urlFoto(p.foto_portada);
+      img.alt = p.titulo;
+      img.loading = 'lazy';
+      art.append(img);
+
+      const cuerpo = el('div', 'tarjeta-cuerpo');
+      cuerpo.append(
+        el('span', 'servicio', nombreServicio.get(p.servicio_id)),
+        el('h2', null, p.titulo),
+        el('p', 'lugar', `${p.municipio}, ${p.region}`),
+        el('p', 'resumen', p.resumen)
+      );
+      const etiquetas = el('div', 'etiquetas');
+      for (const id of tecnicasDe(p)) etiquetas.append(el('span', 'etiqueta', nombreTecnica.get(id)));
+      cuerpo.append(etiquetas);
+
+      const enlace = el('a', 'boton', 'Ver proyecto');
+      enlace.href = `proyecto.html?id=${p.id}`;
+      cuerpo.append(enlace);
+
+      art.append(cuerpo);
+      return art;
+    }
+
+    function pintarTarjetas() {
+      const visibles = proyectos.filter(p =>
+        (filtro.servicio === null || p.servicio_id === filtro.servicio) &&
+        (filtro.tecnica === null || tecnicasDe(p).includes(filtro.tecnica))
+      );
+      rejilla.replaceChildren(...visibles.map(tarjeta));
+      aviso.textContent = proyectos.length === 0
+        ? 'Todavía no hay proyectos publicados.'
+        : visibles.length === 0 ? 'No hay proyectos con estos filtros.' : '';
+      aviso.hidden = aviso.textContent === '';
+    }
+
+    // Una fila de botones: "Todos" + solo las opciones que tienen algún proyecto.
+    function pintarFiltro(contenedor, titulo, clave, opciones) {
+      contenedor.replaceChildren(el('span', null, titulo));
+      const todas = [{ id: null, nombre: 'Todos' }, ...opciones];
+      for (const op of todas) {
+        const boton = el('button', 'chip' + (filtro[clave] === op.id ? ' activo' : ''), op.nombre);
+        boton.type = 'button';
+        boton.addEventListener('click', () => {
+          filtro[clave] = op.id;
+          pintarFiltro(contenedor, titulo, clave, opciones);
+          pintarTarjetas();
+        });
+        contenedor.append(boton);
+      }
+    }
+
+    try {
+      const [ps, servicios, tecnicas] = await Promise.all([listarProyectos(), listarServicios(), listarTecnicas()]);
+      proyectos = ps;
+      nombreServicio = new Map(servicios.map(s => [s.id, s.nombre]));
+      nombreTecnica = new Map(tecnicas.map(t => [t.id, t.nombre]));
+
+      const serviciosUsados = servicios.filter(s => proyectos.some(p => p.servicio_id === s.id));
+      const tecnicasUsadas = tecnicas.filter(t => proyectos.some(p => tecnicasDe(p).includes(t.id)));
+      if (serviciosUsados.length > 1) pintarFiltro(document.getElementById('filtro-servicios'), 'Servicio:', 'servicio', serviciosUsados);
+      if (tecnicasUsadas.length > 1) pintarFiltro(document.getElementById('filtro-tecnicas'), 'Técnica:', 'tecnica', tecnicasUsadas);
+
+      pintarTarjetas();
+    } catch (e) {
+      console.error(e);
+      aviso.textContent = 'No se han podido cargar los proyectos. Inténtalo de nuevo más tarde.';
+    }
+  </script>
+</body>
+</html>
