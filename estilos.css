@@ -1,0 +1,211 @@
+/* =====================================================================
+   estilos.css: estilo del portafolio, basado en permaculturelifestyle.com
+   Los colores están sacados a ojo de una captura: ajustarlos aquí.
+   ===================================================================== */
+
+:root {
+  --color-cabecera: #111614;   /* barra superior, casi negra */
+  --color-acento: #8cc63f;     /* verde lima del menú */
+  --color-fondo: #e7eedc;      /* verde salvia claro de las secciones */
+  --color-tarjeta: #ffffff;
+  --color-texto: #2b2b2b;
+  --color-texto-suave: #5a5f57;
+  --color-boton: #1f1a17;      /* píldora oscura "Ver más" */
+  --radio: 12px;
+  --sombra: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Lato', sans-serif;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  line-height: 1.5;
+}
+
+img { max-width: 100%; display: block; }
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  background: var(--color-cabecera);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cabecera img { height: 44px; width: auto; }
+.cabecera a.volver {
+  color: var(--color-acento);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.cabecera a.volver:hover { text-decoration: underline; }
+
+/* ---------- Contenido ---------- */
+main {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3rem;
+}
+h1 {
+  text-align: center;
+  font-size: 2.2rem;
+  margin: 0 0 0.5rem;
+}
+.intro {
+  text-align: center;
+  color: var(--color-texto-suave);
+  margin: 0 auto 2rem;
+  max-width: 600px;
+}
+
+/* ---------- Filtros ---------- */
+.filtros { margin-bottom: 2rem; }
+.filtro-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.filtro-grupo span {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-right: 0.25rem;
+}
+.chip {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-boton);
+  background: transparent;
+  color: var(--color-boton);
+  cursor: pointer;
+}
+.chip::first-letter { text-transform: uppercase; }   /* "bosque…" se ve "Bosque…" */
+.chip:hover { background: rgba(0, 0, 0, 0.05); }
+.chip.activo {
+  background: var(--color-boton);
+  color: #fff;
+}
+
+/* ---------- Tarjetas ---------- */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+  justify-content: center;   /* con pocos proyectos, las tarjetas quedan centradas */
+  gap: 1.5rem;
+}
+.tarjeta {
+  background: var(--color-tarjeta);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tarjeta img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.tarjeta-cuerpo {
+  padding: 1rem 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+.servicio {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4f7a1f;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.tarjeta h2 { font-size: 1.2rem; margin: 0; }
+.lugar { color: var(--color-texto-suave); font-size: 0.9rem; margin: 0; }
+.resumen { margin: 0.25rem 0 0; font-size: 0.95rem; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem; }
+.etiqueta {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-fondo);
+}
+.boton {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-boton);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.boton:hover { opacity: 0.85; }
+.tarjeta-cuerpo .boton { margin-top: 0.75rem; }
+
+/* ---------- Ficha de proyecto ---------- */
+.ficha { max-width: 860px; }
+.ficha .atras {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: var(--color-texto);
+  font-size: 0.9rem;
+}
+.ficha h1 { text-align: left; margin: 0.25rem 0; }
+.ficha h2 { font-size: 1.3rem; margin: 2rem 0 1rem; }
+.ficha article > img {
+  width: 100%;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  margin: 1.25rem 0;
+}
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 1rem;
+}
+.datos div { display: flex; gap: 0.35rem; }
+.datos dt { font-weight: 700; }
+.datos dt::after { content: ':'; }
+.datos dd { margin: 0; }
+.resumen-ficha { font-size: 1.1rem; font-weight: 700; margin: 1.25rem 0 0.75rem; }
+.descripcion { white-space: pre-line; margin-bottom: 1.5rem; }  /* respeta los saltos de línea */
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+.galeria img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.galeria a:hover img { opacity: 0.85; }
+
+/* ---------- Avisos ---------- */
+.aviso {
+  text-align: center;
+  color: var(--color-texto-suave);
+  padding: 2rem 0;
+}
+
+/* ---------- Pie ---------- */
+.pie {
+  background: var(--color-cabecera);
+  color: #ccc;
+  text-align: center;
+  font-size: 0.85rem;
+  padding: 1.25rem;
+}
+.pie a { color: var(--color-acento); }

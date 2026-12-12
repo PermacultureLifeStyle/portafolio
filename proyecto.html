@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto · Permaculture LifeStyle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <header class="cabecera">
+    <a href="https://www.permaculturelifestyle.com/">
+      <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=375,fit=crop/YD0B2pV870cZ5JNJ/logo-pls-YD0wwae3GVup4a0r.png"
+           alt="Permaculture LifeStyle">
+    </a>
+    <a class="volver" href="https://www.permaculturelifestyle.com/">← Volver a la web</a>
+  </header>
+
+  <main class="ficha">
+    <a class="atras" href="index.html">← Todos los proyectos</a>
+    <p class="aviso" id="aviso">Cargando proyecto…</p>
+    <article id="ficha" hidden></article>
+  </main>
+
+  <footer class="pie">
+    © <span id="anio"></span> Permaculture LifeStyle ·
+    <a href="https://www.permaculturelifestyle.com/">permaculturelifestyle.com</a>
+  </footer>
+
+  <script type="module">
+    import { obtenerProyecto, urlFoto } from './datos.js';
+
+    const aviso = document.getElementById('aviso');
+    const ficha = document.getElementById('ficha');
+    document.getElementById('anio').textContent = new Date().getFullYear();
+
+    // Igual que en index.html: el texto siempre con textContent.
+    function el(etiqueta, clase, texto) {
+      const nodo = document.createElement(etiqueta);
+      if (clase) nodo.className = clase;
+      if (texto != null) nodo.textContent = texto;
+      return nodo;
+    }
+
+    function foto(ruta, alt) {
+      const img = el('img');
+      img.src = urlFoto(ruta);
+      img.alt = alt;
+      return img;
+    }
+
+    function pintar(p) {
+      document.title = `${p.titulo} · Permaculture LifeStyle`;
+
+      ficha.append(
+        el('span', 'servicio', p.servicios.nombre),
+        el('h1', null, p.titulo),
+        el('p', 'lugar', `${p.municipio}, ${p.region}`),
+        foto(p.foto_portada, p.titulo)
+      );
+
+      // Datos opcionales: solo los que estén rellenos.
+      const datos = el('dl', 'datos');
+      const fila = (nombre, valor) => {
+        const par = el('div');
+        par.append(el('dt', null, nombre), el('dd', null, valor));
+        datos.append(par);
+      };
+      if (p.superficie_ha != null) fila('Superficie', `${Number(p.superficie_ha).toLocaleString('es-CO')} ha`);
+      if (p.clima) fila('Clima', p.clima[0].toUpperCase() + p.clima.slice(1));
+      if (p.anio) fila('Año', String(p.anio));
+      if (datos.children.length) ficha.append(datos);
+
+      const tecnicas = p.proyecto_tecnicas.map(pt => pt.tecnicas.nombre);
+      if (tecnicas.length) {
+        const etiquetas = el('div', 'etiquetas');
+        for (const t of tecnicas) etiquetas.append(el('span', 'etiqueta', t));
+        ficha.append(etiquetas);
+      }
+
+      ficha.append(el('p', 'resumen-ficha', p.resumen));
+      if (p.descripcion) ficha.append(el('div', 'descripcion', p.descripcion));
+
+      if (p.video_url) {
+        const video = el('a', 'boton', 'Ver vídeo / recorrido 3D');
+        video.href = p.video_url;
+        video.target = '_blank';
+        video.rel = 'noopener';
+        ficha.append(video);
+      }
+
+      // Galería: cada foto abre la imagen completa en otra pestaña.
+      if (p.galeria.length) {
+        ficha.append(el('h2', null, 'Galería'));
+        const galeria = el('div', 'galeria');
+        p.galeria.forEach((ruta, i) => {
+          const enlace = el('a');
+          enlace.href = urlFoto(ruta);
+          enlace.target = '_blank';
+          enlace.rel = 'noopener';
+          const img = foto(ruta, `${p.titulo}: foto ${i + 1}`);
+          img.loading = 'lazy';
+          enlace.append(img);
+          galeria.append(enlace);
+        });
+        ficha.append(galeria);
+      }
+
+      aviso.hidden = true;
+      ficha.hidden = false;
+    }
+
+    try {
+      const id = Number(new URLSearchParams(location.search).get('id'));
+      const p = Number.isInteger(id) && id > 0 ? await obtenerProyecto(id) : null;
+      if (p) pintar(p);
+      else aviso.textContent = 'Este proyecto no existe o no está publicado.';
+    } catch (e) {
+      console.error(e);
+      aviso.textContent = 'No se ha podido cargar el proyecto. Inténtalo de nuevo más tarde.';
+    }
+  </script>
+</body>
+</html>
